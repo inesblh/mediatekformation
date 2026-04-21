@@ -1,0 +1,33 @@
+{% extends "baseadmin.html.twig" %}
+{% block body %}
+    <div class="row mt-3">
+        <div class="col-md-8">
+            <h3>{% if playlist.id %}Modifier{% else %}Ajouter{% endif %} une playlist</h3>
+            <form method="POST" action="{{ playlist.id ? path('admin.playlist.edit', {id:playlist.id}) : path('admin.playlist.add') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('playlist_form') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nom *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ playlist.name|default('') }}" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="5">{{ playlist.description|default('') }}</textarea>
+                </div>
+                {% if playlist.id %}
+                    <div class="mb-3">
+                        <label class="form-label">Formations de cette playlist</label>
+                        <ul class="list-group">
+                            {% for formation in playlist.formations %}
+                                <li class="list-group-item">{{ formation.title }}</li>
+                            {% else %}
+                                <li class="list-group-item text-muted">Aucune formation</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a href="{{ path('admin.playlists') }}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

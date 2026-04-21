@@ -1,0 +1,57 @@
+{% extends "baseadmin.html.twig" %}
+{% block body %}
+    <div class="row mt-3">
+        <div class="col-md-8">
+            <h3>{% if formation.id %}Modifier{% else %}Ajouter{% endif %} une formation</h3>
+            <form method="POST" action="{{ formation.id ? path('admin.formation.edit', {id:formation.id}) : path('admin.formation.add') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('formation_form') }}">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Titre *</label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{ formation.title|default('') }}" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label for="publishedAt" class="form-label">Date de parution</label>
+                    <input type="date" class="form-control" id="publishedAt" name="publishedAt"
+                           value="{{ formation.publishedAt ? formation.publishedAt|date('Y-m-d') : '' }}"
+                           max="{{ "now"|date('Y-m-d') }}">
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="5">{{ formation.description|default('') }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="videoId" class="form-label">Identifiant de la vidéo YouTube</label>
+                    <input type="text" class="form-control" id="videoId" name="videoId" value="{{ formation.videoId|default('') }}" maxlength="20">
+                </div>
+                <div class="mb-3">
+                    <label for="playlist" class="form-label">Playlist</label>
+                    <select class="form-select" id="playlist" name="playlist">
+                        <option value="">-- Aucune playlist --</option>
+                        {% for playlist in playlists %}
+                            <option value="{{ playlist.id }}"
+                                {% if formation.playlist and formation.playlist.id == playlist.id %}selected{% endif %}>
+                                {{ playlist.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Catégories</label>
+                    {% for categorie in categories %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="categories[]" value="{{ categorie.id }}" id="cat{{ categorie.id }}"
+                                {% if formation.categories is defined %}
+                                    {% for cat in formation.categories %}
+                                        {% if cat.id == categorie.id %}checked{% endif %}
+                                    {% endfor %}
+                                {% endif %}>
+                            <label class="form-check-label" for="cat{{ categorie.id }}">{{ categorie.name }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a href="{{ path('admin.formations') }}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}
